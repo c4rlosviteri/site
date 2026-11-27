@@ -41,7 +41,7 @@ export const projects: Project[] = [
     name: "K. Hovnanian Homes",
     headline: "Hundreds of data calls, optimized for home customization.",
     description:
-      "A complex, data-heavy site where buyers customize their home. Improved architecture and performance across multiple parts of it, optimizing hundreds of data calls. Also worked on the design system, personalization, and purchase flows.",
+      "A complex, data-heavy site where buyers customize their home, built on Express and MySQL. Improved architecture and performance across multiple parts of it, optimizing hundreds of data calls and cutting load time by about 40%. Also worked on the design system, personalization, and purchase flows.",
     focus: ["Complex data", "Architecture", "Performance"],
     href: "https://www.khov.com/",
     linkLabel: "Visit website",
@@ -63,10 +63,10 @@ export const projects: Project[] = [
   {
     id: "setf",
     name: "Southeast Toyota Finance",
-    headline: "Frontend and backend-for-frontend for the SETF app.",
+    headline: "Frontend and an Express backend-for-frontend for the SETF app.",
     description:
-      "Worked on the app’s frontend and backend-for-frontend layer.",
-    focus: ["Frontend", "Backend-for-frontend"],
+      "Built the app’s frontend and its backend-for-frontend layer with Express and MySQL.",
+    focus: ["Frontend", "Backend-for-frontend", "Express & MySQL"],
     href: "https://www.setf.com/",
     linkLabel: "Visit website",
     image: setf,
@@ -127,10 +127,10 @@ export const projects: Project[] = [
 export const saas: SupportingWork = {
   title: "Motion Deck",
   summary:
-    "I built and launched a management platform for gyms and fitness studios, taking scheduling, membership, payment, and notification flows from idea to production.",
+    "I built and launched a multi-tenant management platform for gyms and fitness studios as its sole engineer, taking scheduling, membership, payment, and notification flows from data model to production.",
   role: "Founder & Lead Engineer",
-  stack: ["Next.js", "TypeScript", "Convex", "Polar", "Tailwind CSS"],
-  outcomes: ["Launched v1.0 and onboarded more than 20 client studios."],
+  stack: ["Next.js", "TypeScript", "Convex", "Polar", "Tailwind CSS", "Playwright", "Cloudflare Workers"],
+  outcomes: ["Launched v1.0 and onboarded more than 50 client studios."],
   href: "https://motiondeck.fit",
   image: motionDeck,
   imageAlt: "Motion Deck homepage for yoga, pilates, barre, and indoor cycling studios, comparing WhatsApp booking messages with the Motion Deck client app.",
@@ -142,8 +142,8 @@ export const capabilities: Capability[] = [
     summary: "Reusable component libraries, design-token pipelines, and CMS integration. Production work connecting shared UI foundations to customer-facing experiences, including Zoom and K. Hovnanian Homes.",
   },
   {
-    title: "Web & native foundations",
-    summary: "React, TypeScript, Next.js, and React Native. Experience sharing code and design systems across web, iOS, and Android.",
+    title: "Full-stack TypeScript, web & native",
+    summary: "React, Next.js, and React Native on the client; Node.js, Express, MySQL, and Convex behind it. Experience sharing code and design systems across web, iOS, and Android.",
   },
   {
     title: "Technical leadership",
@@ -151,6 +151,6 @@ export const capabilities: Capability[] = [
   },
   {
     title: "Quality across the delivery cycle",
-    summary: "Accessibility, keyboard interactions, frontend performance, and automated testing. Jest, Vitest, Cypress, React Testing Library, and CI/CD with GitHub Actions support how I build and ship.",
+    summary: "Accessibility, keyboard interactions, frontend performance, and automated testing. Jest, Vitest, Cypress, Playwright, React Testing Library, and CI/CD with GitHub Actions support how I build and ship.",
   },
 ];
