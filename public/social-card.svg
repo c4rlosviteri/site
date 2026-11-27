@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
-  <title id="title">Carlos Viteri — Senior Frontend Engineer</title>
-  <desc id="desc">Carlos Viteri, frontend systems and product ownership. Design systems, React, TypeScript, web and mobile.</desc>
+  <title id="title">Carlos Viteri — Senior Software Engineer</title>
+  <desc id="desc">Carlos Viteri, frontend systems and full-stack products. Design systems, React, TypeScript, Node.js, web and mobile.</desc>
   <rect width="1200" height="630" fill="#FCFAFA"/>
   <rect x="760" width="440" height="630" fill="#FD3523"/>
   <path d="M72 62H118V79.500H91.700V127.700H118V145.200H72V62Z" fill="#120F0E" transform="translate(770 300) scale(1.9)"/>
   <path d="M124.500 62H142L153 119L164 62H181.500L164 145.200H142L124.500 62Z" fill="#120F0E" transform="translate(770 300) scale(1.9)"/>
   <text x="72" y="92" fill="#120F0E" font-family="'Libre Franklin', Arial, sans-serif" font-size="24" font-weight="800">Carlos Viteri</text>
-  <text x="72" y="126" fill="#5A5654" font-family="'Libre Franklin', Arial, sans-serif" font-size="22">Senior Frontend Engineer</text>
+  <text x="72" y="126" fill="#5A5654" font-family="'Libre Franklin', Arial, sans-serif" font-size="22">Senior Software Engineer</text>
   <text x="68" y="300" fill="#120F0E" font-family="'Libre Franklin', Arial, sans-serif" font-size="84" font-weight="900" letter-spacing="-3">Frontend systems.</text>
-  <text x="68" y="386" fill="#120F0E" font-family="'Libre Franklin', Arial, sans-serif" font-size="84" font-weight="900" letter-spacing="-3">Product ownership.</text>
+  <text x="68" y="386" fill="#120F0E" font-family="'Libre Franklin', Arial, sans-serif" font-size="84" font-weight="900" letter-spacing="-3">Full-stack products.</text>
   <rect x="72" y="436" width="616" height="4" fill="#120F0E"/>
-  <text x="72" y="478" fill="#120F0E" font-family="'Libre Franklin', Arial, sans-serif" font-size="23" font-weight="600">Design systems · React · TypeScript · Web &amp; mobile</text>
+  <text x="72" y="478" fill="#120F0E" font-family="'Libre Franklin', Arial, sans-serif" font-size="23" font-weight="600">Design systems · React · TypeScript · Node.js</text>
   <text x="72" y="566" fill="#5A5654" font-family="'Libre Franklin', Arial, sans-serif" font-size="20">Ecuador · Remote · UTC−5</text>
   <text x="688" y="566" text-anchor="end" fill="#120F0E" font-family="'Libre Franklin', Arial, sans-serif" font-size="20" font-weight="700">carlosviteri.dev</text>
 </svg>
