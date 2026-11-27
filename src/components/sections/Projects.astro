@@ -41,7 +41,7 @@ const index = projects.slice(3);
           </a>
           <figcaption class="plate-spec measure">
             <span class="dim"><span data-dim>Source {project.image.width} × {project.image.height} px</span></span>
-            <span class="plate-load" data-load></span>
+            <span class="plate-load"><span>Screenshot of {new URL(project.href).hostname.replace(/^www\./, "")}</span><span data-load></span></span>
           </figcaption>
         </figure>
       </li>
@@ -128,7 +128,7 @@ const index = projects.slice(3);
 
   @media (max-width: 999px) {
     .sheet-copy { grid-column: 1 / -1; position: static; }
-    .sheet .plate { grid-column: 1 / -1; grid-row: 1; }
+    .sheet .plate { grid-column: 1 / -1; }
     .index-copy { grid-column: 5 / span 6; }
     .index-thumb { grid-column: 11 / span 2; }
     .index-visit { display: none; }

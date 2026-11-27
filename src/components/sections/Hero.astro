@@ -3,9 +3,17 @@ import Icon from "../ui/Icon.astro";
 import { Image } from "astro:assets";
 import portrait from "../../assets/carlos-viteri.png";
 import { site } from "../../data/site";
+import { saas } from "../../data/portfolio";
 import CTAButton from "../ui/CTAButton.astro";
 
 const availability = site.availability?.split(" · ") ?? [];
+
+// Each line restates a fact from the sections below and links to where it is shown in full.
+const proof = [
+  { href: "#eatright-title", text: "Led frontend architecture for eatright.org and mentored three engineers" },
+  { href: "#twilio-title", text: "Worked on the design system behind the new Twilio Console" },
+  { href: "#products", text: `Founded ${saas.title}. ${saas.outcomes[0].replace(/\.$/, "")}` },
+];
 ---
 
 <section id="top" class="cover frame" aria-labelledby="hero-title">
@@ -14,14 +22,17 @@ const availability = site.availability?.split(" · ") ?? [];
     <Image src={portrait} alt="Portrait of Carlos Viteri." widths={[360, 540, 720, 1080]} sizes="(max-width: 759px) calc(100vw - 2.5rem), (max-width: 1423px) 40vw, 34rem" quality={70} format="webp" loading="eager" fetchpriority="high" />
   </figure>
   <div class="cover-lede">
+    <p class="cover-id">{site.name} · {site.title}</p>
     <p class="cover-intro">{site.intro}</p>
-    <p class="cover-status"><span class="status-dot" aria-hidden="true"></span><span>{availability.map((part, i) => <>{i > 0 && " · "}<span class="nowrap">{part}</span></>)}</span></p>
+    <ul class="proof" aria-label="Evidence, linked to the work below">
+      {proof.map((item) => <li><a href={item.href}><span>{item.text}</span><Icon name="arrow-down" /></a></li>)}
+    </ul>
     <div class="cover-actions">
       <CTAButton cta={{label: "Email me", href: `mailto:${site.email}`, kind: "primary"}} />
-      <a class="link" href="#work">Explore the work <Icon name="arrow-down" /></a>
+      <p class="cover-status"><span class="status-dot" aria-hidden="true"></span><span>{availability.map((part, i) => <><span class="nowrap">{part}{i < availability.length - 1 && " ·"}</span>{" "}</>)}</span></p>
     </div>
   </div>
-  <p class="cover-meta measure">{site.title} · Ecuador · <span data-local-time data-time-zone="America/Guayaquil"></span>{site.timezone} · English / Español</p>
+  <p class="cover-meta measure">Ecuador · <span data-local-time data-time-zone="America/Guayaquil"></span>{site.timezone} · English / Español</p>
   <p class="chip-label measure"><strong data-readout="accent-name">Signal red</strong><span data-readout="accent-value">oklch(0.645 0.235 30)</span></p>
 </section>
 

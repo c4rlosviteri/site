@@ -63,7 +63,7 @@ const updateReadouts = () => {
   setReadout("stock", onStock && `Ink on stock ${onStock}`);
 
   const secondary = ratio(token("--muted"), token("--stock"));
-  setReadout("contrast", secondary && `Secondary text ${secondary}`);
+  setReadout("contrast", secondary && `Muted text on stock ${secondary}`);
 
   const section = document.querySelector<HTMLElement>(".section");
   if (section) setReadout("density", `Section space ${Math.round(parseFloat(getComputedStyle(section).paddingTop))} px`);
@@ -139,6 +139,14 @@ inputs.forEach((input) => {
 });
 
 stockToggle?.addEventListener("click", () => applyStock(root.dataset.stock === "carbon" ? "paper" : "carbon"));
+
+// On phones the settings stay folded until asked for, so they never stand between a visitor and the work.
+const panel = document.querySelector<HTMLElement>("[data-spec]");
+const panelToggle = document.querySelector<HTMLButtonElement>("[data-spec-toggle]");
+panelToggle?.addEventListener("click", () => {
+  const open = panel?.toggleAttribute("data-open") ?? false;
+  panelToggle.setAttribute("aria-expanded", String(open));
+});
 
 sync();
 

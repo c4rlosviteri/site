@@ -23,7 +23,7 @@ import { saas } from "../../data/portfolio";
       </a>
       <figcaption class="plate-spec measure">
         <span class="dim"><span data-dim>Source {saas.image.width} × {saas.image.height} px</span></span>
-        <span class="plate-load" data-load></span>
+        <span class="plate-load"><span>Screenshot of {saas.href ? new URL(saas.href).hostname.replace(/^www\./, "") : saas.title}</span><span data-load></span></span>
       </figcaption>
     </figure>}
     <div class="product-copy">

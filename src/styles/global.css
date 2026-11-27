@@ -202,10 +202,17 @@ h2 { font-size: clamp(2.1rem, 4.6vw, 3.75rem); letter-spacing: -0.032em; line-he
 .chip { grid-column: col 8 / full-end; grid-row: 1 / 4; position: relative; display: grid; grid-template-columns: subgrid; min-height: clamp(27rem, 66svh, 38rem); overflow: hidden; background: var(--accent); transition: background-color 400ms var(--ease-out); }
 .chip img { grid-column: 1 / span 5; align-self: end; width: 100%; height: 100%; max-height: 70%; object-fit: cover; object-position: 50% 0; mix-blend-mode: multiply; filter: grayscale(1) contrast(1.32) brightness(1.16); }
 .cover-lede { grid-column: col 1 / span 6; grid-row: 2 / 4; align-self: end; padding-block: calc(2rem * var(--u)) calc(2.25rem * var(--u)); }
+.cover-id { display: none; margin-bottom: 0.6rem; color: var(--ink); font-weight: 800; line-height: 1.4; }
 .cover-intro { max-width: 34em; color: var(--ink); font-size: clamp(1.0625rem, 1.5vw, 1.25rem); line-height: 1.5; text-wrap: pretty; }
-.cover-status { display: flex; align-items: baseline; gap: 0.65rem; margin-top: calc(1.5rem * var(--u)); color: var(--ink); font-weight: 700; line-height: 1.45; }
+/* Proof: three facts set as ruled rows, each a link down to where the page shows it in full. */
+.proof { max-width: 42.5rem; margin-top: calc(1.5rem * var(--u)); border-bottom: 1px solid var(--rule); }
+.proof a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; padding-block: calc(0.55rem * var(--u)); border-top: 1px solid var(--rule); color: var(--ink); font-size: 0.9375rem; font-weight: 600; line-height: 1.35; }
+.proof li:first-child a { border-top-color: var(--ink); }
+.proof a:hover { color: var(--accent-ink); }
+.proof .icon { font-size: 1.1em; }
+.cover-status { flex: 1 1 16rem; display: flex; align-items: baseline; gap: 0.65rem; color: var(--ink); font-weight: 700; line-height: 1.4; }
 .status-dot { flex-shrink: 0; width: 0.65rem; height: 0.65rem; background: var(--accent-ink); }
-.cover-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 2rem; margin-top: calc(1.5rem * var(--u)); }
+.cover-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: calc(1.75rem * var(--u)); }
 .cover-meta, .chip-label { grid-row: 4; padding-block: 0.9rem; color: var(--muted); font-size: 0.8125rem; line-height: 1.5; }
 .cover-meta { grid-column: col 1 / span 7; }
 .chip-label { grid-column: col 8 / content-end; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.1rem 1.5rem; }
@@ -216,6 +223,8 @@ h2 { font-size: clamp(2.1rem, 4.6vw, 3.75rem); letter-spacing: -0.032em; line-he
 .spec-intro { grid-column: 1 / span 3; }
 .spec-intro h2 { font-size: 1rem; font-weight: 900; letter-spacing: -0.01em; line-height: 1.4; }
 .spec-intro p { max-width: 24em; color: var(--muted); font-size: 0.8125rem; line-height: 1.5; text-wrap: pretty; }
+.spec-toggle { display: none; align-items: center; justify-content: center; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid var(--ink); color: var(--ink); background: transparent; font-size: 0.875rem; font-weight: 700; cursor: pointer; }
+.spec-toggle[aria-expanded="true"] { color: var(--stock); background: var(--ink); }
 .spec-groups { grid-column: 4 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.25rem 1.5rem; }
 .spec-legend { display: block; margin-bottom: 0.45rem; color: var(--ink); font-size: 0.8125rem; font-weight: 800; line-height: 1.4; }
 .seg { display: flex; }
@@ -234,7 +243,9 @@ h2 { font-size: clamp(2.1rem, 4.6vw, 3.75rem); letter-spacing: -0.032em; line-he
 .swatch--cobalt { --swatch: var(--c-cobalt); }
 .swatch--green { --swatch: var(--c-green); }
 .spec-readout { margin-top: 0.5rem; color: var(--muted); font-size: 0.75rem; line-height: 1.4; white-space: nowrap; }
-html:not(.js) .spec, html:not(.js) .stock-toggle { display: none; }
+.swatch-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+/* Nothing that needs a script is offered until the script is there to answer. */
+html:not(.js) :is(.spec, .stock-toggle, .copy-email) { display: none; }
 
 /* Sections open on a heavy rule, like a new sheet. */
 .section { padding-block: var(--space-section); }
@@ -274,7 +285,7 @@ html:not(.js) .spec, html:not(.js) .stock-toggle { display: none; }
 .plate > a:hover { outline: 4px solid var(--accent); outline-offset: -1px; }
 .plate img { width: 100%; height: auto; }
 .plate-spec { display: grid; gap: 0.55rem; margin-top: 0.75rem; }
-.plate-load { min-height: 1em; color: var(--muted); font-size: 0.75rem; line-height: 1; text-align: center; }
+.plate-load { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 1.5rem; color: var(--muted); font-size: 0.75rem; line-height: 1.2; }
 
 /* Contact: the page ends on a full field of the corporate colour. */
 .contact { padding-bottom: 1.5rem; transition: background-color 400ms var(--ease-out); }
@@ -313,6 +324,7 @@ html:not(.js) .spec, html:not(.js) .stock-toggle { display: none; }
 
 @media (max-width: 1099px) {
   .brand-role { display: none; }
+  .cover-id { display: block; }
   .spec-intro { grid-column: 1 / -1; }
   .spec-intro p { max-width: none; }
   .spec-groups { grid-column: 1 / -1; }
@@ -324,13 +336,17 @@ html:not(.js) .spec, html:not(.js) .stock-toggle { display: none; }
   :root { --cols: 4; }
   .site-nav { gap: 1.1rem; }
   .cover { grid-template-rows: none; }
-  .cover h1 { --split: calc(100% - 1.25em); background-image: linear-gradient(180deg, var(--ink) var(--split), var(--on-accent) var(--split)); grid-row: auto; margin-bottom: -1.25em; font-size: clamp(2.5rem, 12.4vw, 4.5rem); text-wrap: balance; }
-  .chip { grid-column: full; grid-row: auto; min-height: 0; height: clamp(20rem, 104vw, 32rem); }
-  .chip img { grid-column: 2 / span 4; max-height: 76%; }
-  .chip-label { grid-column: content; grid-row: auto; order: 1; padding-bottom: 0; }
-  .cover-lede { grid-column: content; grid-row: auto; order: 2; padding-bottom: 0; }
-  .cover-meta { grid-column: content; grid-row: auto; order: 3; padding-block: calc(1.5rem * var(--u)) calc(2rem * var(--u)); }
+  /* Phone order: headline on its own field, then who, proof and the action; the portrait follows. */
+  .cover h1 { grid-column: full; grid-row: auto; margin: 0; padding: calc(2.25rem * var(--u)) var(--margin) calc(1.75rem * var(--u)); color: var(--on-accent); background: var(--accent); -webkit-background-clip: border-box; background-clip: border-box; font-size: clamp(2.5rem, 12.4vw, 4.5rem); text-wrap: balance; transition: background-color 400ms var(--ease-out); }
+  .cover-lede { grid-column: content; grid-row: auto; order: 1; padding-block: calc(1.5rem * var(--u)) calc(2rem * var(--u)); }
+  .chip { grid-column: full; grid-row: auto; order: 2; min-height: 0; height: clamp(17rem, 88vw, 30rem); }
+  .chip img { grid-column: 2 / span 4; max-height: 88%; }
+  .chip-label { grid-column: content; grid-row: auto; order: 3; padding-bottom: 0; }
+  .cover-meta { grid-column: content; grid-row: auto; order: 4; padding-block: 0.4rem calc(2rem * var(--u)); }
   .cta { flex: 1 1 100%; }
+  .grid-overlay i:nth-child(n + 5) { display: none; }
+  .spec-toggle { display: inline-flex; margin-top: 0.9rem; }
+  .spec:not([data-open]) .spec-groups { display: none; }
   .spec-groups { display: grid; grid-template-columns: 1fr; gap: 1rem; }
   .spec-group { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: center; column-gap: 0.75rem; }
   .spec-legend { margin: 0; }
@@ -342,7 +358,7 @@ html:not(.js) .spec, html:not(.js) .stock-toggle { display: none; }
 @media (max-width: 420px) {
   .brand-name { display: none; }
   .seg-option { padding-inline: 0.65rem; }
-  .cover-status .nowrap { white-space: normal; }
+  .cover-status .nowrap, .contact-lede .nowrap { white-space: normal; }
 }
 @media (max-width: 359px) {
   .header-inner { gap: 0.6rem; }
@@ -359,6 +375,8 @@ html:not(.js) .spec, html:not(.js) .stock-toggle { display: none; }
 }
 @media (forced-colors: active) {
   .cover h1 { color: CanvasText; background: none; }
+  .swatch { width: auto; padding-inline: 0.8rem; }
+  .swatch-name { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
   .cta, .seg-option { border: 1px solid ButtonText; }
   .seg-option:has(:checked) { background: Highlight; color: HighlightText; forced-color-adjust: none; }
   .chip, .contact { border-block: 1px solid CanvasText; }

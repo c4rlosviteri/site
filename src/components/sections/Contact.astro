@@ -8,7 +8,7 @@ const availability = site.availability?.split(" · ") ?? [];
 <section id="contact" class="section contact frame field" aria-labelledby="contact-title">
   <div class="contact-inner">
     <h2 id="contact-title">Get in touch.</h2>
-    {availability.length > 0 && <p class="contact-lede">{availability.map((part, i) => <>{i > 0 && " · "}<span class="nowrap">{part}</span></>)}</p>}
+    {availability.length > 0 && <p class="contact-lede">{availability.map((part, i) => <><span class="nowrap">{part}{i < availability.length - 1 && " ·"}</span>{" "}</>)}</p>}
     <a class="contact-email" href={`mailto:${site.email}`}>
       <span class="contact-email-text">{site.email}</span><Icon name="arrow-up-right" />
     </a>
