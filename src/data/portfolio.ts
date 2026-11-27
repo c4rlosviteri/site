@@ -15,10 +15,10 @@ export const projects: Project[] = [
   {
     id: "eatright",
     name: "Academy of Nutrition and Dietetics",
-    headline: "Frontend architecture led by accessibility and performance.",
+    headline: "Frontend architecture built on accessibility and performance.",
     description:
-      "Led frontend architecture for eatright.org, with performance, keyboard navigation, and accessibility central to the implementation. Mentored three engineers who went on to contribute across multiple projects.",
-    focus: ["Architecture leadership", "Accessibility", "Performance"],
+      "Led frontend architecture for eatright.org, with accessibility, keyboard navigation, and performance as implementation priorities. Mentored three engineers who went on to contribute across multiple projects.",
+    focus: ["Frontend architecture", "Accessibility", "Performance"],
     href: "https://www.eatright.org/",
     linkLabel: "Visit website",
     image: eatright,
@@ -27,9 +27,9 @@ export const projects: Project[] = [
   {
     id: "twilio",
     name: "Twilio",
-    headline: "A design system for the new Twilio Console.",
+    headline: "Design system for the new Twilio Console.",
     description:
-      "Worked on the design system behind the new Twilio Console and improved performance. Brought AI agents into the development process through skills and harness configuration.",
+      "Worked on the Console’s design system and improved performance. Introduced AI agents into the development process through skills and harness configuration.",
     focus: ["Design system", "Performance", "AI agents in development"],
     href: "https://www.twilio.com/",
     linkLabel: "Visit website",
@@ -39,10 +39,10 @@ export const projects: Project[] = [
   {
     id: "khov",
     name: "K. Hovnanian Homes",
-    headline: "Hundreds of data calls, optimized for home customization.",
+    headline: "Data-call optimization for home customization.",
     description:
-      "A complex, data-heavy site where buyers customize their home, built on Express and MySQL. Improved architecture and performance across multiple parts of it, optimizing hundreds of data calls and cutting load time by about 40%. Also worked on the design system, personalization, and purchase flows.",
-    focus: ["Complex data", "Architecture", "Performance"],
+      "Improved architecture and performance across a data-heavy Express and MySQL site where buyers customize their home, optimizing hundreds of data calls and cutting load time by about 40%. Also worked on the design system, personalization, and purchase flows.",
+    focus: ["Data optimization", "Architecture", "Performance"],
     href: "https://www.khov.com/",
     linkLabel: "Visit website",
     image: khov,
@@ -51,7 +51,7 @@ export const projects: Project[] = [
   {
     id: "zoom",
     name: "Zoom",
-    headline: "Connecting a design system to the CMS.",
+    headline: "Design system and CMS integration.",
     description:
       "Contributed to the website’s design system and CMS integration, connecting reusable components with content-driven pages.",
     focus: ["Design system", "CMS integration"],
@@ -63,7 +63,7 @@ export const projects: Project[] = [
   {
     id: "setf",
     name: "Southeast Toyota Finance",
-    headline: "Frontend and an Express backend-for-frontend for the SETF app.",
+    headline: "Frontend and backend-for-frontend for the SETF app.",
     description:
       "Built the app’s frontend and its backend-for-frontend layer with Express and MySQL.",
     focus: ["Frontend", "Backend-for-frontend", "Express & MySQL"],
@@ -78,7 +78,7 @@ export const projects: Project[] = [
     headline: "Maps, spatial search, and property discovery.",
     description:
       "Built interactive maps, polygon-based searches, property galleries, and 3D tours for the KW app.",
-    focus: ["Maps & polygons", "Property galleries", "3D tours"],
+    focus: ["Spatial search", "Property galleries", "3D tours"],
     href: "https://apps.apple.com/us/app/kw-real-estate/id652512924",
     linkLabel: "View app",
     image: kwMap,
@@ -89,7 +89,7 @@ export const projects: Project[] = [
   {
     id: "cedars-sinai",
     name: "Cedars-Sinai",
-    headline: "A frontend refactor across the patient journey.",
+    headline: "Frontend refactor across the patient journey.",
     description:
       "Contributed to a full website refactor covering search, provider directories, and the health articles blog.",
     focus: ["Frontend refactor", "Search & directories", "Editorial content"],
@@ -101,10 +101,10 @@ export const projects: Project[] = [
   {
     id: "honda",
     name: "Honda",
-    headline: "The Honda site and vehicle configurator.",
+    headline: "Brand website and vehicle configurator.",
     description:
       "Worked on Honda’s website and vehicle configurator.",
-    focus: ["Brand website", "Configurator"],
+    focus: ["Brand website", "Vehicle configurator"],
     href: "https://www.honda.com",
     linkLabel: "Visit website",
     image: honda,
