@@ -30,7 +30,7 @@
   color: var(--ink);
   font-size: clamp(2.5rem, 6vw, 4.75rem);
   line-height: 1.08;
-  font-weight: 700;
+  font-weight: 900;
   letter-spacing: -0.035em;
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -39,7 +39,7 @@
 .blog-heading p { max-width: 43ch; font-size: 1.1rem; text-wrap: pretty; }
 .blog-heading .blog-language-note { margin-top: 1rem; color: var(--muted); font-size: 0.85rem; }
 .blog-author { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1.1rem; color: var(--muted); font-size: 0.88rem; }
-.blog-author img { flex-shrink: 0; border-radius: 50%; }
+.blog-author img { flex-shrink: 0; }
 .article-heading .blog-author { margin-bottom: 0; }
 
 .post-list { border-top: 1px solid var(--line); }

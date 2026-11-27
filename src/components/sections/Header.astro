@@ -5,28 +5,34 @@ const isHome = Astro.url.pathname === "/";
 const homeSection = (id: string) => isHome ? `#${id}` : `/#${id}`;
 ---
 
-<header class="site-header">
-  <a class="brand-lockup" href={isHome ? "#top" : "/"} aria-label={`${site.name}, ${isHome ? "back to top" : "home"}`}>
-    <span class="brand-mark" aria-hidden="true">
-      <img src="/favicon.svg?v=3" alt="" width="64" height="64" />
-    </span>
-    <span class="brand-name">{site.name}</span>
-  </a>
+<header class="site-header frame">
+  <div class="header-inner">
+    <a class="brand" href={isHome ? "#top" : "/"}>
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <rect width="64" height="64" />
+        <path d="M9 13H30V21H18V43H30V51H9V13Z" />
+        <path d="M33 13H41L46 39L51 13H59L51 51H41L33 13Z" />
+      </svg>
+      <span class="brand-name">{site.name}</span>
+      <span class="brand-role">{site.title}</span>
+      <span class="sr-only">, {isHome ? "back to top" : "home"}</span>
+    </a>
 
-  <nav class="site-nav" aria-label="Primary navigation">
-    <a href={homeSection("work")}>Work</a>
-    <a href={homeSection("practice")}>Skills</a>
-    <a href={homeSection("products")}>Products</a>
-    <a href={homeSection("contact")}>Contact</a>
-    <span class="nav-indicator" aria-hidden="true"></span>
-  </nav>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href={homeSection("work")}>Work</a>
+      <a href={homeSection("practice")}>Skills</a>
+      <a href={homeSection("products")}>Products</a>
+      <a href={homeSection("contact")}>Contact</a>
+      <span class="nav-indicator" aria-hidden="true"></span>
+    </nav>
 
-  <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">
-    <Icon name="sun" class="theme-icon theme-icon--sun" />
-    <Icon name="moon" class="theme-icon theme-icon--moon" />
-    <span class="sr-only">Paper theme</span>
-  </button>
+    <button class="stock-toggle" type="button" data-stock-toggle aria-pressed="false">
+      <Icon name="moon" class="stock-icon stock-icon--paper" />
+      <Icon name="sun" class="stock-icon stock-icon--carbon" />
+      <span class="sr-only">Carbon stock (dark)</span>
+    </button>
+  </div>
 </header>
 
 <script src="../../scripts/navigation.ts"></script>
-<script src="../../scripts/theme.ts"></script>
+<script src="../../scripts/spec.ts"></script>

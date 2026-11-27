@@ -1,10 +1,7 @@
 ---
-import "@fontsource-variable/archivo/wght.css";
-import "@fontsource-variable/newsreader/wght.css";
-import "@fontsource-variable/newsreader/wght-italic.css";
-import archivoUrl from "@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url";
-import newsreaderUrl from "@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2?url";
-import newsreaderItalicUrl from "@fontsource-variable/newsreader/files/newsreader-latin-wght-italic.woff2?url";
+import "@fontsource-variable/libre-franklin/wght.css";
+import "@fontsource-variable/libre-franklin/wght-italic.css";
+import franklinUrl from "@fontsource-variable/libre-franklin/files/libre-franklin-latin-wght-normal.woff2?url";
 import "../styles/global.css";
 import "../styles/blog.css";
 import Header from "../components/sections/Header.astro";
@@ -42,16 +39,25 @@ const socialImageURL = new URL(site.socialImage, siteUrl);
       name="robots"
       content={noIndex ? "noindex,nofollow" : "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"}
     />
-    <meta name="theme-color" content="#0e0c09" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#fcfafa" />
+    <meta name="color-scheme" content="light dark" />
     <script is:inline>
-      try {
-        if (localStorage.getItem("theme") === "paper") document.documentElement.dataset.theme = "paper";
-      } catch {}
+      // Apply the saved specification before first paint. Unknown values fall back to the defaults in the stylesheet.
+      (() => {
+        const root = document.documentElement;
+        const allowed = { accent: ["red", "cobalt", "green"], stock: ["paper", "carbon"], density: ["compact", "regular", "open"], contrast: ["aa", "aaa"], grid: ["off", "on"] };
+        let saved = {};
+        try { saved = JSON.parse(localStorage.getItem("spec") || "{}") || {}; } catch {}
+        const pick = (name, fallback) => (allowed[name].includes(saved[name]) ? saved[name] : fallback);
+        root.classList.add("js");
+        root.dataset.accent = pick("accent", "red");
+        root.dataset.stock = pick("stock", matchMedia("(prefers-color-scheme: dark)").matches ? "carbon" : "paper");
+        root.dataset.density = pick("density", "regular");
+        root.dataset.contrast = pick("contrast", matchMedia("(prefers-contrast: more)").matches ? "aaa" : "aa");
+        root.dataset.grid = pick("grid", "off");
+      })();
     </script>
-    <link rel="preload" href={archivoUrl} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={newsreaderUrl} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={newsreaderItalicUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={franklinUrl} as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={canonicalURL} />
     <title>{title}</title>
 
@@ -78,10 +84,10 @@ const socialImageURL = new URL(site.socialImage, siteUrl);
       content="Carlos Viteri — Frontend systems and product ownership"
     />
 
-    <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml" />
-    <link rel="icon" href="/favicon-32x32.png?v=3" sizes="32x32" type="image/png" />
-    <link rel="icon" href="/favicon-16x16.png?v=3" sizes="16x16" type="image/png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
+    <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32x32.png?v=4" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/favicon-16x16.png?v=4" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4" />
     <link rel="manifest" href="/site.webmanifest" />
 
     {Astro.url.pathname === "/" && <script
@@ -138,5 +144,8 @@ const socialImageURL = new URL(site.socialImage, siteUrl);
     <main id="main-content" tabindex="-1">
       <slot />
     </main>
+    <div class="grid-overlay frame" aria-hidden="true">
+      {Array.from({ length: 12 }, (_, i) => <i style={`grid-column: col ${i + 1}`} />)}
+    </div>
   </body>
 </html>

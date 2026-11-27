@@ -1,0 +1,55 @@
+---
+/**
+ * The page's own specification. Each control writes one attribute on <html>;
+ * the stylesheet derives everything else from the same tokens.
+ */
+const groups = [
+  { name: "accent", legend: "Accent", readout: "Ink on colour 5.2:1", options: [
+    { value: "red", label: "Signal red", checked: true },
+    { value: "cobalt", label: "Cobalt" },
+    { value: "green", label: "Green" },
+  ] },
+  { name: "stock", legend: "Stock", readout: "Ink on stock 18.3:1", options: [
+    { value: "paper", label: "Paper", checked: true },
+    { value: "carbon", label: "Carbon" },
+  ] },
+  { name: "density", legend: "Density", readout: "Regular spacing", options: [
+    { value: "compact", label: "Compact" },
+    { value: "regular", label: "Regular", checked: true },
+    { value: "open", label: "Open" },
+  ] },
+  { name: "contrast", legend: "Contrast", readout: "Secondary text 7.1:1", options: [
+    { value: "aa", label: "AA", checked: true },
+    { value: "aaa", label: "AAA" },
+  ] },
+  { name: "grid", legend: "Grid", readout: "12 columns", options: [
+    { value: "off", label: "Off", checked: true },
+    { value: "on", label: "On" },
+  ] },
+];
+---
+
+<section class="spec frame" aria-labelledby="spec-title" data-spec>
+  <div class="spec-inner sub">
+    <div class="spec-intro">
+      <h2 id="spec-title">Specification</h2>
+      <p>This page is built from five tokens. Change one and every section re-specs from it.</p>
+    </div>
+    <div class="spec-groups">
+      {groups.map((group) => (
+        <div class="spec-group" role="radiogroup" aria-labelledby={`spec-${group.name}`}>
+          <span class="spec-legend" id={`spec-${group.name}`}>{group.legend}</span>
+          <div class:list={["seg", { "seg--swatches": group.name === "accent" }]}>
+            {group.options.map((option) => (
+              <label class:list={["seg-option", group.name === "accent" && `swatch swatch--${option.value}`]}>
+                <input type="radio" name={`spec-${group.name}`} value={option.value} checked={option.checked} data-spec-input={group.name} />
+                <span class:list={{ "sr-only": group.name === "accent" }}>{option.label}</span>
+              </label>
+            ))}
+          </div>
+          <p class="spec-readout measure" data-readout={group.name}>{group.readout}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
