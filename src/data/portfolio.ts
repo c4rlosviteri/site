@@ -17,7 +17,7 @@ export const projects: Project[] = [
     name: "Academy of Nutrition and Dietetics",
     headline: "Frontend architecture built on accessibility and performance.",
     description:
-      "Led frontend architecture for eatright.org, with accessibility, keyboard navigation, and performance as implementation priorities. Mentored three engineers who went on to contribute across multiple projects.",
+      "Led the frontend architecture so the site would be fast and usable by keyboard and assistive technology from the start. Mentored three engineers who went on to contribute across multiple projects.",
     focus: ["Frontend architecture", "Accessibility", "Performance"],
     href: "https://www.eatright.org/",
     linkLabel: "Visit website",
@@ -29,7 +29,7 @@ export const projects: Project[] = [
     name: "Twilio",
     headline: "Design system for the new Twilio Console.",
     description:
-      "Worked on the Console’s design system and improved performance. Introduced AI agents into the development process through skills and harness configuration.",
+      "Worked on the design system that gives the new Console a consistent interface, and improved its performance. Introduced AI agents into the development process through skills and harness configuration.",
     focus: ["Design system", "Performance", "AI agents in development"],
     href: "https://www.twilio.com/",
     linkLabel: "Visit website",
@@ -41,7 +41,7 @@ export const projects: Project[] = [
     name: "K. Hovnanian Homes",
     headline: "Data-call optimization for home customization.",
     description:
-      "Improved architecture and performance across a data-heavy Express and MySQL site where buyers customize their home, optimizing hundreds of data calls and cutting load time by about 40%. Also worked on the design system, personalization, and purchase flows.",
+      "Reworked how a data-heavy home customization site loads its data, optimizing hundreds of calls and cutting load time by about 40%. Also worked on the design system, personalization, and purchase flows.",
     focus: ["Data optimization", "Architecture", "Performance"],
     href: "https://www.khov.com/",
     linkLabel: "Visit website",
@@ -53,7 +53,7 @@ export const projects: Project[] = [
     name: "Zoom",
     headline: "Design system and CMS integration.",
     description:
-      "Contributed to the website’s design system and CMS integration, connecting reusable components with content-driven pages.",
+      "Connected the design system to the CMS so content-driven pages are assembled from reusable components.",
     focus: ["Design system", "CMS integration"],
     href: "https://www.zoom.com/",
     linkLabel: "Visit website",
@@ -65,7 +65,7 @@ export const projects: Project[] = [
     name: "Southeast Toyota Finance",
     headline: "Frontend and backend-for-frontend for the SETF app.",
     description:
-      "Built the app’s frontend and its backend-for-frontend layer with Express and MySQL.",
+      "Built the app’s frontend and an Express and MySQL backend-for-frontend layer that gives the client a single API shaped for its screens.",
     focus: ["Frontend", "Backend-for-frontend", "Express & MySQL"],
     href: "https://www.setf.com/",
     linkLabel: "Visit website",
@@ -77,7 +77,7 @@ export const projects: Project[] = [
     name: "Keller Williams",
     headline: "Maps, spatial search, and property discovery.",
     description:
-      "Built interactive maps, polygon-based searches, property galleries, and 3D tours for the KW app.",
+      "Built the map and polygon search that lets buyers find homes by area, along with property galleries and 3D tours.",
     focus: ["Spatial search", "Property galleries", "3D tours"],
     href: "https://apps.apple.com/us/app/kw-real-estate/id652512924",
     linkLabel: "View app",
@@ -91,7 +91,7 @@ export const projects: Project[] = [
     name: "Cedars-Sinai",
     headline: "Frontend refactor across the patient journey.",
     description:
-      "Contributed to a full website refactor covering search, provider directories, and the health articles blog.",
+      "Contributed to a full website refactor so patients can find doctors, care, and health articles through search and provider directories.",
     focus: ["Frontend refactor", "Search & directories", "Editorial content"],
     href: "https://www.cedars-sinai.org/home.html",
     linkLabel: "Visit website",
@@ -103,7 +103,7 @@ export const projects: Project[] = [
     name: "Honda",
     headline: "Brand website and vehicle configurator.",
     description:
-      "Worked on Honda’s website and vehicle configurator.",
+      "Worked on the brand website and the configurator buyers use to build and price a vehicle.",
     focus: ["Brand website", "Vehicle configurator"],
     href: "https://www.honda.com",
     linkLabel: "Visit website",
@@ -115,7 +115,7 @@ export const projects: Project[] = [
     name: "oneworld",
     headline: "CMS and site pages for an airline alliance.",
     description:
-      "Worked on the CMS and site pages for oneworld.com.",
+      "Worked on the CMS and site pages for the airline alliance’s public site.",
     focus: ["CMS", "Site pages"],
     href: "https://www.oneworld.com/",
     linkLabel: "Visit website",
