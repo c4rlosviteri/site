@@ -142,7 +142,7 @@ export const capabilities: Capability[] = [
     summary: "Reusable component libraries, design-token pipelines, and CMS integration. Production work connecting shared UI foundations to customer-facing experiences, including Zoom and K. Hovnanian Homes.",
   },
   {
-    title: "Full-stack TypeScript, web & native",
+    title: "TypeScript across web, native & APIs",
     summary: "React, Next.js, and React Native on the client; Node.js, Express, MySQL, and Convex behind it. Experience sharing code and design systems across web, iOS, and Android.",
   },
   {
