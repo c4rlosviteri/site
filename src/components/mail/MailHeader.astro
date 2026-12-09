@@ -1,0 +1,64 @@
+---
+// The frame every mail page sits in: a top bar, and a rail with Compose and the folders,
+// the arrangement Gmail and Outlook have made familiar.
+import Icon from "../ui/Icon.astro";
+
+interface Props {
+  folder: "inbox" | "sent" | "compose" | null;
+  unread: number;
+  owner: string | null;
+}
+
+const { folder, unread, owner } = Astro.props;
+---
+
+<header class="mail-top">
+  <a class="mail-brand" href="/mail/inbox" aria-label="Mail for me@carlosviteri.dev, inbox">
+    <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <rect width="64" height="64" />
+      <path d="M9 13H30V21H18V43H30V51H9V13Z" />
+      <path d="M33 13H41L46 39L51 13H59L51 51H41L33 13Z" />
+    </svg>
+    <span class="mail-brand-name">Mail</span>
+    <span class="mail-brand-address">me@carlosviteri.dev</span>
+  </a>
+
+  <div class="mail-top-tools">
+    <button class="mail-quiet-button mail-tool" type="button" data-install hidden>
+      <Icon name="install" /> <span>Install app</span>
+    </button>
+    <button class="mail-quiet-button mail-tool" type="button" data-notify aria-pressed="false" hidden>
+      <Icon name="bell-off" class="notify-icon notify-icon--off" />
+      <Icon name="bell" class="notify-icon notify-icon--on" />
+      <span data-notify-label>Notify me</span>
+    </button>
+    <button class="mail-icon-button" type="button" data-stock-toggle aria-pressed="false">
+      <Icon name="moon" class="stock-icon stock-icon--paper" />
+      <Icon name="sun" class="stock-icon stock-icon--carbon" />
+      <span class="sr-only">Carbon stock (dark)</span>
+    </button>
+    <form method="post" action="/auth/logout" class="mail-signout">
+      <button type="submit" class="mail-quiet-button mail-tool"><Icon name="sign-out" /> <span>Sign out</span></button>
+    </form>
+  </div>
+</header>
+
+<aside class="mail-rail" aria-label="Mailbox">
+  <a class="mail-compose" href="/mail/compose" aria-current={folder === "compose" ? "page" : undefined}>
+    <Icon name="compose" /> <span>Compose</span>
+  </a>
+
+  <nav class="mail-folders" aria-label="Folders">
+    <a href="/mail/inbox" aria-current={folder === "inbox" ? "page" : undefined}>
+      <Icon name="inbox" />
+      <span class="mail-folder-name">Inbox</span>
+      {unread > 0 && <span class="mail-folder-count measure" data-nav-unread>{unread}<span class="sr-only"> unread</span></span>}
+    </a>
+    <a href="/mail/sent" aria-current={folder === "sent" ? "page" : undefined}>
+      <Icon name="send" />
+      <span class="mail-folder-name">Sent</span>
+    </a>
+  </nav>
+
+  <p class="mail-rail-account">Signed in as <span>{owner}</span></p>
+</aside>

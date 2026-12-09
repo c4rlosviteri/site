@@ -1,0 +1,73 @@
+---
+import "@fontsource-variable/libre-franklin/wght.css";
+import franklinUrl from "@fontsource-variable/libre-franklin/files/libre-franklin-latin-wght-normal.woff2?url";
+import "../styles/global.css";
+import "../styles/mail.css";
+import MailHeader from "../components/mail/MailHeader.astro";
+import { pushPublicKey } from "../lib/mail/push";
+
+interface Props {
+  title: string;
+  folder?: "inbox" | "sent" | "compose" | null;
+  unread?: number;
+  bare?: boolean;
+}
+
+const { title, folder = null, unread = 0, bare = false } = Astro.props;
+const pushKey = bare ? null : pushPublicKey();
+---
+
+<!doctype html>
+<html lang="en" class="mail-root">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="same-origin" />
+    <meta name="theme-color" content="#fcfafa" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      // Same specification as the public site, so accent, stock and contrast carry over.
+      (() => {
+        const root = document.documentElement;
+        const allowed = { accent: ["red", "cobalt", "green"], stock: ["paper", "carbon"], density: ["compact", "regular", "open"], contrast: ["aa", "aaa"], grid: ["off", "on"] };
+        let saved = {};
+        try { saved = JSON.parse(localStorage.getItem("spec") || "{}") || {}; } catch {}
+        const pick = (name, fallback) => (allowed[name].includes(saved[name]) ? saved[name] : fallback);
+        root.classList.add("js");
+        root.dataset.accent = pick("accent", "red");
+        root.dataset.stock = pick("stock", matchMedia("(prefers-color-scheme: dark)").matches ? "carbon" : "paper");
+        root.dataset.density = pick("density", "regular");
+        root.dataset.contrast = pick("contrast", matchMedia("(prefers-contrast: more)").matches ? "aaa" : "aa");
+        root.dataset.grid = "off";
+      })();
+    </script>
+    <link rel="preload" href={franklinUrl} as="font" type="font/woff2" crossorigin />
+    <title>{title}</title>
+    <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4" />
+    <link rel="manifest" href="/mail/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    {pushKey && <meta name="mail-push-key" content={pushKey} />}
+  </head>
+  <body class:list={["mail-body", { "mail-body--bare": bare }]}>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    {
+      bare ? (
+        <main id="main-content" tabindex="-1" class="mail-main mail-main--bare">
+          <slot />
+        </main>
+      ) : (
+        <div class="mail-app">
+          <MailHeader folder={folder} unread={unread} owner={Astro.locals.owner} />
+          <main id="main-content" tabindex="-1" class="mail-main">
+            <slot />
+          </main>
+        </div>
+      )
+    }
+    <p class="mail-toast" role="status" aria-live="polite" data-toast hidden></p>
+    <script src="../scripts/spec.ts"></script>
+    <script src="../scripts/mail.ts"></script>
+  </body>
+</html>

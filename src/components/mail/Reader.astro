@@ -1,0 +1,201 @@
+---
+import Editor from "./Editor.astro";
+import Icon from "../ui/Icon.astro";
+import type { Envelope } from "../../lib/mail/drafts";
+import { displayName, formatBytes, hasRemoteContent, initials, letterDocument, longDate, parseAddress, textToReadableHtml } from "../../lib/mail/format";
+import type { Message } from "../../lib/mail/view";
+import { OWN_DOMAIN } from "../../lib/mail/view";
+
+interface Props {
+  message: Message;
+  backHref: string;
+  allowImages: boolean;
+  /** Present for received mail: what a reply to the sender starts from. */
+  reply: Envelope | null;
+}
+
+const { message, backHref, allowImages, reply } = Astro.props;
+const folderName = message.folder === "inbox" ? "Inbox" : "Sent";
+const sender = parseAddress(message.from);
+const people = (list: string[]) => list.map((value) => {
+  const { name, address } = parseAddress(value);
+  return name ? `${name} <${address}>` : address;
+}).join(", ");
+const short = (list: string[]) => list.map(displayName).join(", ");
+
+// Reply all only means something when someone besides the sender and this domain was on the message.
+const canReplyAll = message.folder === "inbox" && [...message.to, ...message.cc].some((value) => !value.toLowerCase().includes(OWN_DOMAIN));
+const remote = message.html ? hasRemoteContent(message.html) : false;
+const letter = message.html ? letterDocument(message.html, allowImages) : null;
+const imagesHref = (() => {
+  const url = new URL(Astro.url);
+  url.searchParams.delete("sent");
+  if (allowImages) url.searchParams.delete("images");
+  else url.searchParams.set("images", "1");
+  return `${url.pathname}${url.search}`;
+})();
+
+const verdicts = message.authentication
+  ? (["spf", "dkim", "dmarc"] as const).map((key) => ({ key: key.toUpperCase(), value: message.authentication?.[key] ?? "none" }))
+  : [];
+const failing = verdicts.some((verdict) => verdict.value === "fail");
+const allPass = verdicts.length > 0 && verdicts.every((verdict) => verdict.value === "pass");
+---
+
+<article class="mail-message" aria-labelledby="message-subject">
+  <div class="mail-toolbar">
+    <a class="link mail-back" href={backHref}><Icon name="arrow-left" /> {folderName}</a>
+    <div class="mail-actions">
+      {
+        message.folder === "inbox" ? (
+          <>
+            <a class="mail-button mail-button--primary" href={reply ? "#quick-reply" : `/mail/compose?reply=${message.id}`} data-reply-jump><Icon name="reply" /> Reply</a>
+            {canReplyAll && <a class="mail-button" href={`/mail/compose?reply=${message.id}&all=1`}><Icon name="reply-all" /> Reply all</a>}
+            <a class="mail-button" href={`/mail/compose?forward=${message.id}`}><Icon name="forward" /> Forward</a>
+          </>
+        ) : (
+          <a class="mail-button mail-button--primary" href={`/mail/compose?followup=${message.id}`}><Icon name="reply" /> Follow up</a>
+        )
+      }
+    </div>
+  </div>
+
+  <header class="mail-message-head">
+    <h1 id="message-subject" class="mail-subject">{message.subject}</h1>
+
+    <div class="mail-sender">
+      <span class="mail-mono mail-mono--large" aria-hidden="true">{initials(message.from)}</span>
+      <p class="mail-sender-who">
+        <strong>{sender.name ?? sender.address}</strong>
+        {sender.name && <span class="mail-address">{sender.address}</span>}
+      </p>
+      <p class="mail-sender-to">
+        To {short(message.to)}{message.cc.length > 0 && <>, cc {short(message.cc)}</>}
+      </p>
+      <p class="mail-sender-date measure">
+        <time datetime={message.date.toISOString()}>{longDate(message.date)}</time>
+        {message.status && <span class="mail-status"> · {message.status}</span>}
+      </p>
+    </div>
+
+    {failing && <p class="mail-warning" role="note">This message failed a sender check. Be careful with its links and attachments.</p>}
+
+    <details class="mail-details">
+      <summary>
+        <span>Details</span>
+        {verdicts.length > 0 && <span class:list={["mail-details-hint measure", { "is-fail": failing }]}>{allPass ? "SPF, DKIM and DMARC pass" : failing ? "A sender check failed" : "Sender checks incomplete"}</span>}
+      </summary>
+      <dl class="mail-headers">
+        <div><dt>From</dt><dd>{people([message.from])}</dd></div>
+        <div><dt>To</dt><dd>{people(message.to)}</dd></div>
+        {message.cc.length > 0 && <div><dt>Cc</dt><dd>{people(message.cc)}</dd></div>}
+        {message.bcc.length > 0 && <div><dt>Bcc</dt><dd>{people(message.bcc)}</dd></div>}
+        {message.replyTo.length > 0 && <div><dt>Reply to</dt><dd>{people(message.replyTo)}</dd></div>}
+        <div><dt>Date</dt><dd class="measure">{longDate(message.date)}</dd></div>
+        {message.status && <div><dt>Status</dt><dd>{message.status}</dd></div>}
+        {
+          verdicts.length > 0 && (
+            <div>
+              <dt>Checks</dt>
+              <dd class="mail-checks">
+                {verdicts.map((verdict) => (
+                  <span class:list={["mail-check", `is-${verdict.value}`]}>{verdict.key} {verdict.value}</span>
+                ))}
+              </dd>
+            </div>
+          )
+        }
+        {message.messageId && <div><dt>Message ID</dt><dd class="mail-id">{message.messageId}</dd></div>}
+      </dl>
+    </details>
+  </header>
+
+  {
+    remote && (
+      <p class="mail-images">
+        <span>{allowImages ? "Remote images are shown." : "Remote images are blocked, so the sender cannot see that you opened this."}</span>
+        <a class="mail-text-button" href={imagesHref}>{allowImages ? "Block them" : "Load images"}</a>
+      </p>
+    )
+  }
+
+  {
+    letter ? (
+      <div class="mail-letter">
+        <iframe
+          class="mail-letter-frame"
+          title={`Message body: ${message.subject}`}
+          sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+          referrerpolicy="no-referrer"
+          srcdoc={letter}
+          data-letter
+        />
+      </div>
+    ) : message.text ? (
+      <div class="mail-text" set:html={textToReadableHtml(message.text)} />
+    ) : (
+      <p class="mail-none">This message has no body.</p>
+    )
+  }
+
+  {
+    message.attachments.length > 0 && (
+      <section class="mail-files" aria-labelledby="files-title">
+        <h2 id="files-title" class="mail-files-title">
+          Attachments <span class="measure">{message.attachments.length}</span>
+        </h2>
+        <ul>
+          {message.attachments.map((file) => (
+            <li>
+              <a href={`/mail/attachment/${message.id}/${file.id}`} target="_blank" rel="noreferrer">
+                <Icon name="paperclip" />
+                <span class="mail-file-name">{file.filename}</span>
+                <span class="mail-file-size measure">{formatBytes(file.size)}</span>
+                <Icon name="arrow-down" />
+                <span class="sr-only">(download, opens in a new tab)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    reply && (
+      <form
+        id="quick-reply"
+        class="quick-reply"
+        method="post"
+        action="/mail/compose"
+        aria-labelledby="quick-reply-title"
+        data-compose
+        data-draft-key={`mail-draft:quick:${message.id}`}
+        data-draft-fields="body,body_html"
+      >
+        <input type="hidden" name="mode" value="reply" />
+        <input type="hidden" name="source" value={message.id} />
+        <input type="hidden" name="to" value={reply.to} />
+        <input type="hidden" name="subject" value={reply.subject} />
+        <input type="hidden" name="in_reply_to" value={reply.inReplyTo} />
+        <input type="hidden" name="references" value={reply.references} />
+        <input type="hidden" name="context" value={reply.context} />
+        <input type="hidden" name="quote_original" value="on" />
+        <input type="hidden" name="idempotency_key" value={crypto.randomUUID()} />
+
+        <div class="quick-reply-head">
+          <h2 id="quick-reply-title" class="mail-files-title">Reply</h2>
+          <p class="mail-readout">To {reply.to} · from me@carlosviteri.dev</p>
+        </div>
+        <Editor id="quick-body" label={`Your reply to ${displayName(message.from)}`} placeholder={`Reply to ${displayName(message.from)}`} rows={4} required />
+        <div class="compose-actions quick-reply-actions">
+          <button type="submit" class="cta mail-cta" data-send>
+            <span data-send-label>Send reply</span><Icon name="arrow-right" />
+          </button>
+          <a class="link" href={`/mail/compose?reply=${message.id}`}>Open in the full editor</a>
+          <p class="mail-readout measure compose-status" data-draft-status aria-live="polite">The original is quoted underneath.</p>
+        </div>
+      </form>
+    )
+  }
+</article>

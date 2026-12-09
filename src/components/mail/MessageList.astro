@@ -1,0 +1,137 @@
+---
+import Icon from "../ui/Icon.astro";
+import { dayGroup, longDate, shortDate } from "../../lib/mail/format";
+import type { Folder, Row } from "../../lib/mail/view";
+
+interface Props {
+  folder: Folder;
+  rows: Row[];
+  selectedId: string | null;
+  pageQuery: string;
+  olderHref: string | null;
+  newerHref: string | null;
+  error: string | null;
+  unread: number;
+  firstPage: boolean;
+  tabs: { key: string; label: string; href: string; unread: number; current: boolean }[];
+}
+
+const { folder, rows, selectedId, pageQuery, olderHref, newerHref, error, unread, firstPage, tabs } = Astro.props;
+const now = new Date();
+const Title = selectedId ? "h2" : "h1";
+const Group = selectedId ? "h3" : "h2";
+
+const groups: { label: string; rows: Row[] }[] = [];
+for (const row of rows) {
+  const label = dayGroup(row.date, now);
+  const last = groups[groups.length - 1];
+  if (last?.label === label) last.rows.push(row);
+  else groups.push({ label, rows: [row] });
+}
+
+const count = `${rows.length} ${rows.length === 1 ? "message" : "messages"}`;
+const readout = error ? "Unavailable" : folder === "inbox" && firstPage && unread > 0 ? `${unread} unread` : firstPage ? count : `${count} · older`;
+---
+
+<div class="mail-list-head">
+  <div class="mail-list-title">
+    <Title id="folder-title" class="mail-folder-title">{folder === "inbox" ? "Inbox" : "Sent"}</Title>
+    <p class="mail-readout measure" data-list-readout>{readout}</p>
+    {
+      folder === "inbox" && unread > 0 && (
+        <form method="post" action="/mail/read" class="mail-mark">
+          <input type="hidden" name="next" value={`/mail/inbox${pageQuery}`} />
+          <button type="submit" class="mail-quiet-button">Mark all read</button>
+        </form>
+      )
+    }
+    <a class="mail-icon-button" href={`/mail/${folder}`} data-refresh>
+      <Icon name="refresh" /><span class="sr-only">Refresh {folder === "inbox" ? "inbox" : "sent mail"}</span>
+    </a>
+  </div>
+  {
+    (rows.length > 0 || tabs.length > 0) && (
+      <label class="mail-filter">
+        <Icon name="search" />
+        <span class="sr-only">Filter this page by sender or subject</span>
+        <input type="search" placeholder={`Filter ${folder === "inbox" ? "inbox" : "sent"}`} autocomplete="off" spellcheck="false" data-filter />
+      </label>
+    )
+  }
+  {
+    tabs.length > 0 && (
+      <nav class="mail-tabs" aria-label="Inbox categories">
+        {tabs.map((tab) => (
+          <a href={tab.href} aria-current={tab.current ? "true" : undefined} data-tab={tab.key}>
+            {tab.label}
+            {tab.unread > 0 && <span class="mail-tab-count measure">{tab.unread}<span class="sr-only"> unread</span></span>}
+          </a>
+        ))}
+      </nav>
+    )
+  }
+</div>
+
+<div data-list-body>
+  {
+    error ? (
+      <div class="mail-error" role="alert">
+        <p><strong>Could not load {folder === "inbox" ? "the inbox" : "sent mail"}.</strong></p>
+        <p>{error}</p>
+      </div>
+    ) : rows.length === 0 ? (
+      <div class="mail-none">
+        <p>{folder === "sent" ? "Nothing sent from carlosviteri.dev on this page yet." : tabs.find((tab) => tab.current)?.key === "primary" ? "Nothing in Primary. Mail from people lands here." : `Nothing in ${tabs.find((tab) => tab.current)?.label ?? "this tab"} on this page.`}</p>
+      </div>
+    ) : (
+      groups.map((group) => (
+        <section class="mail-group" data-group>
+          <Group class="mail-group-label">{group.label}</Group>
+          <ol class="mail-rows">
+            {group.rows.map((row) => (
+              <li data-row data-text={`${row.who} ${row.subject}`.toLowerCase()}>
+                <a
+                  class:list={["mail-row", { "is-unread": row.unread, "is-current": row.id === selectedId }]}
+                  href={`/mail/${folder}/${row.id}${pageQuery}`}
+                  aria-current={row.id === selectedId ? "true" : undefined}
+                  data-id={row.id}
+                >
+                  <span class="mail-mono" aria-hidden="true">{row.initials}</span>
+                  <span class="mail-row-main">
+                    <span class="mail-row-top">
+                      <span class="mail-row-who">{row.who}</span>
+                      <time class="mail-row-date measure" datetime={row.date.toISOString()} title={longDate(row.date)}>{shortDate(row.date, now)}</time>
+                    </span>
+                    <span class="mail-row-subject">{row.subject}</span>
+                    {(row.note || row.attachments > 0 || row.unread) && (
+                      <span class="mail-row-meta">
+                        {row.unread && <span class="sr-only">Unread.</span>}
+                        {row.note && <span class:list={{ "is-problem": row.problem }}>{row.note}</span>}
+                        {row.attachments > 0 && (
+                          <span class="mail-row-files">
+                            <Icon name="paperclip" /> <span class="measure">{row.attachments}</span>
+                            <span class="sr-only">{row.attachments === 1 ? "attachment" : "attachments"}</span>
+                          </span>
+                        )}
+                      </span>
+                    )}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))
+    )
+  }
+  <p class="mail-none" data-filter-empty hidden>No message on this page matches.</p>
+</div>
+
+{
+  (olderHref || newerHref) && (
+    <nav class="mail-pager" aria-label="Pages">
+      {newerHref ? <a class="link" href={newerHref}><Icon name="arrow-left" /> Newer</a> : <span />}
+      {olderHref && <a class="link" href={olderHref}>Older <Icon name="arrow-right" /></a>}
+    </nav>
+  )
+}

@@ -1,0 +1,56 @@
+---
+import MailLayout from "../../layouts/MailLayout.astro";
+import Icon from "../../components/ui/Icon.astro";
+import { isGoogleConfigured, safeNext } from "../../lib/mail/google";
+import { ownerEmail } from "../../lib/mail/session";
+
+export const prerender = false;
+
+const next = safeNext(Astro.url.searchParams.get("next"));
+if (Astro.locals.owner) return Astro.redirect(next, 303);
+
+const messages: Record<string, string> = {
+  denied: "That Google account cannot open this mailbox.",
+  expired: "The sign-in took too long or was opened in another tab. Try again.",
+  cancelled: "Sign-in was cancelled.",
+  google: "Google did not confirm the sign-in. Try again.",
+  config: "Google sign-in is not configured for this deployment.",
+};
+const errorKey = Astro.url.searchParams.get("error");
+const error = errorKey ? messages[errorKey] ?? null : null;
+const signedOut = Astro.url.searchParams.has("signed-out");
+const ready = isGoogleConfigured() && Boolean(ownerEmail());
+---
+
+<MailLayout title="Sign in · Mail" bare>
+  <section class="mail-login field">
+    <div class="mail-login-inner">
+      <a class="mail-login-home" href="/">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <rect width="64" height="64" />
+          <path d="M9 13H30V21H18V43H30V51H9V13Z" />
+          <path d="M33 13H41L46 39L51 13H59L51 51H41L33 13Z" />
+        </svg>
+        <span>carlosviteri.dev</span>
+      </a>
+
+      <h1 class="mail-login-title">Mail.</h1>
+      <p class="mail-login-address">me@carlosviteri.dev</p>
+      <p class="mail-login-lede">A private client for one mailbox. Sign in with the owner’s Google account to read and send.</p>
+
+      {error && <p class="mail-login-note" role="alert">{error}</p>}
+      {signedOut && !error && <p class="mail-login-note" role="status">Signed out.</p>}
+
+      {
+        ready ? (
+          <a class="mail-login-button" href={`/auth/google?next=${encodeURIComponent(next)}`}>
+            <span>Continue with Google</span>
+            <Icon name="arrow-right" />
+          </a>
+        ) : (
+          <p class="mail-login-note">Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, SESSION_SECRET and MAIL_OWNER_EMAIL to enable sign-in.</p>
+        )
+      }
+    </div>
+  </section>
+</MailLayout>

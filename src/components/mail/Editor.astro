@@ -1,0 +1,58 @@
+---
+// The message body. Without a script it is a plain textarea; with one, a rich-text surface with a
+// formatting toolbar takes its place and posts both the text and the markup.
+import Icon from "../ui/Icon.astro";
+
+interface Props {
+  id: string;
+  label: string;
+  placeholder: string;
+  /** Plain text for the textarea. */
+  text?: string;
+  /** Markup the rich surface starts with. */
+  html?: string;
+  rows?: number;
+  required?: boolean;
+}
+
+const { id, label, placeholder, text = "", html = "", rows = 12, required = false } = Astro.props;
+---
+
+<div class="editor" data-editor>
+  <div class="editor-toolbar" role="toolbar" aria-label="Formatting" aria-controls={`${id}-rich`} data-editor-toolbar hidden>
+    <button type="button" data-command="bold" aria-pressed="false" aria-label="Bold" title="Bold"><span class="editor-glyph editor-glyph--bold" aria-hidden="true">B</span></button>
+    <button type="button" data-command="italic" aria-pressed="false" aria-label="Italic" title="Italic"><span class="editor-glyph editor-glyph--italic" aria-hidden="true">I</span></button>
+    <button type="button" data-command="underline" aria-pressed="false" aria-label="Underline" title="Underline"><span class="editor-glyph editor-glyph--underline" aria-hidden="true">U</span></button>
+    <button type="button" data-command="strikeThrough" aria-pressed="false" aria-label="Strikethrough" title="Strikethrough"><span class="editor-glyph editor-glyph--strike" aria-hidden="true">S</span></button>
+    <span class="editor-sep" aria-hidden="true"></span>
+    <button type="button" data-command="insertUnorderedList" aria-pressed="false" aria-label="Bulleted list" title="Bulleted list"><Icon name="list" /></button>
+    <button type="button" data-command="insertOrderedList" aria-pressed="false" aria-label="Numbered list" title="Numbered list"><Icon name="list-ordered" /></button>
+    <button type="button" data-command="quote" aria-pressed="false" aria-label="Quote" title="Quote"><Icon name="quote" /></button>
+    <span class="editor-sep" aria-hidden="true"></span>
+    <button type="button" data-command="link" aria-expanded="false" aria-controls={`${id}-link`} aria-label="Link" title="Link"><Icon name="link" /></button>
+    <button type="button" data-command="removeFormat" aria-label="Remove formatting" title="Remove formatting"><Icon name="clear-format" /></button>
+  </div>
+
+  <div id={`${id}-link`} class="editor-link" data-editor-link hidden>
+    <label for={`${id}-url`}>Link to</label>
+    <input id={`${id}-url`} type="url" inputmode="url" placeholder="https://" autocomplete="off" spellcheck="false" data-link-url />
+    <button type="button" class="mail-button" data-link-apply>Apply</button>
+    <button type="button" class="mail-quiet-button" data-link-remove>Remove link</button>
+  </div>
+
+  <label class="sr-only" for={id}>{label}</label>
+  <textarea id={id} name="body" class="compose-body" rows={rows} placeholder={placeholder} required={required} data-body>{text}</textarea>
+  <div
+    id={`${id}-rich`}
+    class="compose-body editor-rich"
+    contenteditable="true"
+    role="textbox"
+    aria-multiline="true"
+    aria-label={label}
+    data-placeholder={placeholder}
+    data-rich
+    hidden
+    set:html={html}
+  />
+  <input type="hidden" name="body_html" data-body-html />
+</div>

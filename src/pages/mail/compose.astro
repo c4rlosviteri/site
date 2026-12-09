@@ -1,0 +1,358 @@
+---
+import MailLayout from "../../layouts/MailLayout.astro";
+import Editor from "../../components/mail/Editor.astro";
+import Icon from "../../components/ui/Icon.astro";
+import { MAIL_FROM } from "astro:env/server";
+import { followupEnvelope, forwardedBody, originalText, quotedReply, quotedReplyHtml, replyEnvelope } from "../../lib/mail/drafts";
+import {
+  bareAddress,
+  composeHtml,
+  displayName,
+  formatBytes,
+  isEmail,
+  isMessageId,
+  longDate,
+  parseDate,
+  sanitizeEditorHtml,
+  splitAddresses,
+  textToEditorHtml,
+  wrapEmailHtml,
+} from "../../lib/mail/format";
+import {
+  getReceived,
+  getSent,
+  isConfigured,
+  isId,
+  listReceivedAttachments,
+  ResendError,
+  sendEmail,
+  type OutgoingAttachment,
+} from "../../lib/mail/resend";
+import { inboxUnread } from "../../lib/mail/unread";
+
+export const prerender = false;
+
+// Vercel refuses request bodies over 4.5 MB, so files stay under 4 MB once the form fields are counted.
+const MAX_UPLOAD = 4 * 1024 * 1024;
+
+type Mode = "new" | "reply" | "forward" | "followup";
+
+interface Draft {
+  mode: Mode;
+  sourceId: string;
+  to: string;
+  cc: string;
+  bcc: string;
+  subject: string;
+  body: string;
+  /** Markup from the rich editor, already sanitized. Empty when the plain textarea was used. */
+  html: string;
+  inReplyTo: string;
+  references: string;
+  forwardFiles: { name: string; size?: number }[];
+  includeOriginal: boolean;
+  context: string | null;
+}
+
+/** The message being answered, shown beside the composer. */
+interface Original {
+  from: string;
+  date: string;
+  subject: string;
+  excerpt: string;
+}
+
+const empty: Draft = {
+  mode: "new",
+  sourceId: "",
+  to: "",
+  cc: "",
+  bcc: "",
+  subject: "",
+  body: "",
+  html: "",
+  inReplyTo: "",
+  references: "",
+  forwardFiles: [],
+  includeOriginal: true,
+  context: null,
+};
+
+let draft: Draft = { ...empty };
+let original: Original | null = null;
+let errors: string[] = [];
+let loadError: string | null = null;
+const params = Astro.url.searchParams;
+const fromAddress = bareAddress(MAIL_FROM);
+
+const excerpt = (text: string) => (text.length > 1400 ? `${text.slice(0, 1400).trimEnd()}…` : text);
+
+async function prefill(): Promise<Draft> {
+  const replyId = params.get("reply") ?? undefined;
+  const forwardId = params.get("forward") ?? undefined;
+  const followupId = params.get("followup") ?? undefined;
+
+  if (isId(replyId)) {
+    const email = await getReceived(replyId);
+    original = { from: displayName(email.from), date: longDate(parseDate(email.created_at)), subject: email.subject ?? "", excerpt: excerpt(originalText(email)) };
+    return { ...empty, ...replyEnvelope(email, params.get("all") === "1"), mode: "reply", sourceId: email.id, body: `\n\n${quotedReply(email)}` };
+  }
+
+  if (isId(forwardId)) {
+    const [email, files] = await Promise.all([getReceived(forwardId), listReceivedAttachments(forwardId)]);
+    original = { from: displayName(email.from), date: longDate(parseDate(email.created_at)), subject: email.subject ?? "", excerpt: excerpt(originalText(email)) };
+    return {
+      ...empty,
+      mode: "forward",
+      sourceId: email.id,
+      subject: /^fwd:/i.test(email.subject ?? "") ? email.subject : `Fwd: ${email.subject ?? ""}`,
+      body: `\n\n${forwardedBody(email)}`,
+      forwardFiles: files.data.map((file) => ({ name: file.filename || "Untitled", size: file.size })),
+      context: `Forwarding a message from ${displayName(email.from)}`,
+    };
+  }
+
+  if (isId(followupId)) {
+    const email = await getSent(followupId);
+    return { ...empty, ...followupEnvelope(email), mode: "followup", sourceId: email.id };
+  }
+
+  return { ...empty, to: splitAddresses(params.get("to") ?? "").filter(isEmail).join(", ") };
+}
+
+const text = (form: FormData, name: string) => String(form.get(name) ?? "");
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const mode = text(form, "mode") as Mode;
+  draft = {
+    ...empty,
+    mode: ["new", "reply", "forward", "followup"].includes(mode) ? mode : "new",
+    sourceId: text(form, "source"),
+    to: text(form, "to"),
+    cc: text(form, "cc"),
+    bcc: text(form, "bcc"),
+    // One line only: a subject is a header, and headers end at a line break.
+    subject: text(form, "subject").replace(/[\r\n]+/g, " "),
+    body: text(form, "body"),
+    html: sanitizeEditorHtml(text(form, "body_html")).slice(0, 1_000_000),
+    inReplyTo: text(form, "in_reply_to"),
+    references: text(form, "references"),
+    includeOriginal: form.get("include_original") === "on",
+    context: text(form, "context") || null,
+  };
+
+  const to = splitAddresses(draft.to);
+  const cc = splitAddresses(draft.cc);
+  const bcc = splitAddresses(draft.bcc);
+  const invalid = [...to, ...cc, ...bcc].filter((address) => !isEmail(address));
+  const files = form.getAll("attachments").filter((value): value is File => value instanceof File && value.size > 0);
+  const uploadSize = files.reduce((total, file) => total + file.size, 0);
+  const typed = draft.body.trim();
+
+  if (!to.length) errors.push("Add at least one recipient in To.");
+  if (invalid.length) errors.push(`Check ${invalid.length === 1 ? "this address" : "these addresses"}: ${invalid.join(", ")}.`);
+  if (to.length + cc.length + bcc.length > 50) errors.push("Resend accepts up to 50 recipients per message.");
+  if (!draft.subject.trim()) errors.push("Add a subject.");
+  if (!typed && !files.length) errors.push("Write something or attach a file.");
+  if (uploadSize > MAX_UPLOAD) errors.push(`Attachments come to ${formatBytes(uploadSize)}; the limit here is ${formatBytes(MAX_UPLOAD)}.`);
+  if (!isConfigured()) errors.push("RESEND_API_KEY is not set for this deployment.");
+
+  // The quick reply under a message sends only what was typed; the original is quoted here, as the full editor would.
+  if (form.get("quote_original") === "on" && draft.mode === "reply" && isId(draft.sourceId) && typed) {
+    try {
+      const source = await getReceived(draft.sourceId);
+      draft.body = `${draft.body.trimEnd()}\n\n${quotedReply(source)}`;
+      if (draft.html) draft.html += quotedReplyHtml(source);
+    } catch {
+      // The reply still goes out, without the quote.
+    }
+  }
+
+  if (!errors.length) {
+    try {
+      const attachments: OutgoingAttachment[] = await Promise.all(
+        files.map(async (file) => ({
+          filename: file.name,
+          content: Buffer.from(await file.arrayBuffer()).toString("base64"),
+          ...(file.type ? { content_type: file.type } : {}),
+        })),
+      );
+      if (draft.mode === "forward" && draft.includeOriginal && isId(draft.sourceId)) {
+        const forwarded = await listReceivedAttachments(draft.sourceId);
+        attachments.push(...forwarded.data.map((file) => ({ filename: file.filename || "attachment", path: file.download_url })));
+      }
+
+      const headers: Record<string, string> = {};
+      if (isMessageId(draft.inReplyTo)) headers["In-Reply-To"] = draft.inReplyTo;
+      const references = draft.references.split(/\s+/).filter(isMessageId);
+      if (references.length) headers.References = references.join(" ");
+
+      const key = text(form, "idempotency_key");
+      const sent = await sendEmail(
+        {
+          from: MAIL_FROM,
+          to,
+          ...(cc.length ? { cc } : {}),
+          ...(bcc.length ? { bcc } : {}),
+          subject: draft.subject.trim(),
+          text: draft.body,
+          html: draft.html ? wrapEmailHtml(draft.html) : composeHtml(draft.body),
+          ...(Object.keys(headers).length ? { headers } : {}),
+          ...(attachments.length ? { attachments } : {}),
+          tags: [{ name: "client", value: "mail" }],
+        },
+        /^[0-9a-f-]{36}$/i.test(key) ? key : crypto.randomUUID(),
+      );
+      return Astro.redirect(`/mail/sent/${sent.id}?sent=1`, 303);
+    } catch (error) {
+      errors.push(error instanceof ResendError ? `Resend refused it: ${error.message}` : "The message could not be sent. Nothing was delivered; try again.");
+    }
+  }
+  // A failed forward keeps offering the original files.
+  if (draft.mode === "forward" && isId(draft.sourceId)) {
+    try {
+      const forwarded = await listReceivedAttachments(draft.sourceId);
+      draft.forwardFiles = forwarded.data.map((file) => ({ name: file.filename || "Untitled", size: file.size }));
+    } catch {
+      // The checkbox is simply not offered again.
+    }
+  }
+  Astro.response.status = 422;
+} else {
+  try {
+    draft = await prefill();
+  } catch (error) {
+    loadError = error instanceof ResendError ? error.message : "The original message could not be loaded.";
+  }
+}
+
+const headings: Record<Mode, string> = { new: "New message.", reply: "Reply.", forward: "Forward.", followup: "Follow up." };
+const draftKey = `mail-draft:${draft.mode}:${draft.sourceId || "new"}`;
+const focusBody = draft.mode === "reply" || draft.mode === "followup";
+const showCopies = Boolean(draft.cc || draft.bcc);
+const cancelHref = draft.sourceId && isId(draft.sourceId)
+  ? `/mail/${draft.mode === "followup" ? "sent" : "inbox"}/${draft.sourceId}`
+  : "/mail/inbox";
+const shown = original as Original | null;
+const unread = await inboxUnread(Astro.cookies);
+---
+
+<MailLayout title={`${headings[draft.mode].replace(".", "")} · Mail`} folder="compose" unread={unread}>
+  <div class="compose">
+    <form class="compose-form" method="post" enctype="multipart/form-data" data-compose data-draft-key={draftKey} data-focus={focusBody ? "body" : "to"} novalidate>
+      <div class="compose-head">
+        <a class="link mail-back" href={cancelHref}><Icon name="arrow-left" /> Back</a>
+        <h1 class="mail-subject">{headings[draft.mode]}</h1>
+        {draft.context && <p class="mail-readout">{draft.context}</p>}
+      </div>
+
+      {
+        (errors.length > 0 || loadError) && (
+          <div class="mail-error" role="alert" tabindex="-1" data-error-summary>
+            <p><strong>{loadError ? "The original message could not be loaded." : "Not sent."}</strong></p>
+            <ul>
+              {loadError && <li>{loadError}</li>}
+              {errors.map((error) => <li>{error}</li>)}
+            </ul>
+          </div>
+        )
+      }
+
+      <input type="hidden" name="mode" value={draft.mode} />
+      <input type="hidden" name="source" value={draft.sourceId} />
+      <input type="hidden" name="in_reply_to" value={draft.inReplyTo} />
+      <input type="hidden" name="references" value={draft.references} />
+      <input type="hidden" name="context" value={draft.context ?? ""} />
+      <input type="hidden" name="idempotency_key" value={crypto.randomUUID()} />
+
+      <div class="compose-fields">
+        <div class="compose-field">
+          <span class="compose-label" id="from-label">From</span>
+          <span class="compose-static" aria-labelledby="from-label">{fromAddress}</span>
+        </div>
+        <div class="compose-field">
+          <label class="compose-label" for="to">To</label>
+          <input id="to" name="to" type="email" multiple inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required placeholder="name@example.com" value={draft.to} aria-describedby="address-hint" />
+          {!showCopies && (
+            <button type="button" class="mail-text-button compose-copies-toggle" data-copies-toggle aria-expanded="false" aria-controls="copies">Cc Bcc</button>
+          )}
+        </div>
+        <div id="copies" class="compose-copies" data-copies hidden={!showCopies ? true : undefined}>
+          <div class="compose-field">
+            <label class="compose-label" for="cc">Cc</label>
+            <input id="cc" name="cc" type="email" multiple inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" value={draft.cc} aria-describedby="address-hint" />
+          </div>
+          <div class="compose-field">
+            <label class="compose-label" for="bcc">Bcc</label>
+            <input id="bcc" name="bcc" type="email" multiple inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" value={draft.bcc} aria-describedby="address-hint" />
+          </div>
+        </div>
+        <div class="compose-field">
+          <label class="compose-label" for="subject">Subject</label>
+          <input id="subject" name="subject" type="text" required value={draft.subject} autocomplete="off" />
+        </div>
+      </div>
+      <p id="address-hint" class="sr-only">Separate several addresses with commas.</p>
+
+      <Editor id="body" label="Message" placeholder="Write your message" text={draft.body} html={draft.html || textToEditorHtml(draft.body)} />
+
+      <div class="compose-files">
+        <ul class="compose-file-list" data-files-list></ul>
+        {
+          draft.forwardFiles.length > 0 && (
+            <label class="compose-check">
+              <input type="checkbox" name="include_original" checked={draft.includeOriginal} />
+              <span>
+                Include the original {draft.forwardFiles.length === 1 ? "attachment" : `${draft.forwardFiles.length} attachments`}
+                <span class="mail-readout"> · {draft.forwardFiles.map((file) => file.name).join(", ")}</span>
+              </span>
+            </label>
+          )
+        }
+      </div>
+
+      <div class="compose-actions compose-bar">
+        <button type="submit" class="cta mail-cta" data-send>
+          <span data-send-label>Send</span><Icon name="arrow-right" />
+        </button>
+        <label class="mail-button compose-attach">
+          <Icon name="paperclip" /> <span>Attach</span><span class="sr-only"> files</span>
+          <input type="file" name="attachments" multiple data-files class="compose-file-input" />
+        </label>
+        <p class="mail-readout measure compose-status">
+          <span data-files-readout aria-live="polite">Up to {formatBytes(MAX_UPLOAD)} of files</span>
+          <span data-draft-status aria-live="polite"></span>
+        </p>
+        <a class="link compose-discard" href={cancelHref} data-discard>Discard</a>
+      </div>
+    </form>
+
+    <aside class="compose-aside" aria-label={shown ? "Original message" : "About this message"}>
+      {
+        shown ? (
+          <>
+            <h2 class="compose-aside-title">{draft.mode === "forward" ? "Forwarding" : "In reply to"}</h2>
+            <dl class="mail-headers">
+              <div><dt>From</dt><dd><strong>{shown.from}</strong></dd></div>
+              <div><dt>Date</dt><dd class="measure">{shown.date}</dd></div>
+              <div><dt>Subject</dt><dd>{shown.subject || "(no subject)"}</dd></div>
+            </dl>
+            <p class="compose-original">{shown.excerpt || "The original has no text."}</p>
+          </>
+        ) : (
+          <>
+            <h2 class="compose-aside-title">Sending</h2>
+            <dl class="mail-headers">
+              <div><dt>From</dt><dd><strong>{displayName(MAIL_FROM)}</strong><br />{fromAddress}</dd></div>
+              <div><dt>Format</dt><dd>Rich text: bold, italic, lists, quotes and links. A plain-text copy goes along for clients that want it.</dd></div>
+              <div><dt>Files</dt><dd class="measure">Up to {formatBytes(MAX_UPLOAD)} in total</dd></div>
+              <div><dt>Drafts</dt><dd>Saved in this browser as you type</dd></div>
+              <div class="compose-shortcut"><dt>Send</dt><dd><kbd>⌘</kbd> <kbd>Enter</kbd> or <kbd>Ctrl</kbd> <kbd>Enter</kbd></dd></div>
+            </dl>
+          </>
+        )
+      }
+    </aside>
+  </div>
+</MailLayout>

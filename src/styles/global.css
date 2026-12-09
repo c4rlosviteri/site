@@ -158,6 +158,7 @@ h2 { font-size: clamp(2.1rem, 4.6vw, 3.75rem); letter-spacing: -0.032em; line-he
 .icon--arrow-up-right { --dx: 1; --dy: -1; }
 .icon--arrow-right { --dx: 1; }
 .icon--arrow-down { --dy: 1; }
+.icon--arrow-left { --dx: -1; }
 .icon--travels svg { transition: transform 500ms var(--ease-out); }
 .icon--travels svg:last-child { transform: translate(calc(var(--dx) * -110%), calc(var(--dy) * -110%)); }
 :is(a, button, .index-row):is(:hover, :focus-visible, :has(a:focus-visible)) .icon--travels svg:first-child { transform: translate(calc(var(--dx) * 110%), calc(var(--dy) * 110%)); }

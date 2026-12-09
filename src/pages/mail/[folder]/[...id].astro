@@ -1,0 +1,174 @@
+---
+import MailLayout from "../../../layouts/MailLayout.astro";
+import MessageList from "../../../components/mail/MessageList.astro";
+import Reader from "../../../components/mail/Reader.astro";
+import Icon from "../../../components/ui/Icon.astro";
+import { replyEnvelope, type Envelope } from "../../../lib/mail/drafts";
+import { getReadState, markRead } from "../../../lib/mail/read-state";
+import { inboxUnread } from "../../../lib/mail/unread";
+import {
+  getReceived,
+  getSent,
+  isConfigured,
+  isId,
+  listReceived,
+  listSent,
+  ResendError,
+  type Cursor,
+  type ReceivedEmail,
+} from "../../../lib/mail/resend";
+import {
+  isOwnSent,
+  receivedMessage,
+  receivedRow,
+  sentMessage,
+  sentRow,
+  CATEGORIES,
+  isCategory,
+  type Category,
+  type Folder,
+  type Message,
+  type Row,
+} from "../../../lib/mail/view";
+
+export const prerender = false;
+
+const { folder: folderParam, id: idParam } = Astro.params;
+if (folderParam !== "inbox" && folderParam !== "sent") return new Response("Not found", { status: 404 });
+if (idParam !== undefined && !isId(idParam)) return new Response("Not found", { status: 404 });
+
+const folder: Folder = folderParam;
+const selectedId = idParam ?? null;
+const params = Astro.url.searchParams;
+const cursor: Cursor = { after: params.get("after") ?? undefined, before: params.get("before") ?? undefined };
+const firstPage = !isId(cursor.after) && !isId(cursor.before);
+// Inbox tabs, as in Gmail. Primary is the default, so it stays out of the address.
+const category: Category | null = folder === "inbox" ? (isCategory(params.get("cat")) ? (params.get("cat") as Category) : "primary") : null;
+const query = (extra: Record<string, string> = {}, cat: Category | null = category) => {
+  const search = new URLSearchParams(extra);
+  if (cat && cat !== "primary") search.set("cat", cat);
+  const text = search.toString();
+  return text ? `?${text}` : "";
+};
+const pageQuery = query(isId(cursor.after) ? { after: cursor.after } : isId(cursor.before) ? { before: cursor.before } : {});
+const allowImages = params.get("images") === "1";
+const justSent = params.get("sent") === "1";
+const readState = getReadState(Astro.cookies);
+
+let rows: Row[] = [];
+let allRows: Row[] = [];
+let edges: { first: string; last: string } | null = null;
+let hasMore = false;
+let message: Message | null = null;
+let reply: Envelope | null = null;
+let otherUnread = 0;
+let listError: string | null = null;
+let messageError: string | null = null;
+
+const explain = (error: unknown) =>
+  error instanceof ResendError ? (error.status === 404 ? "That message is not in this folder." : error.message) : "Resend could not be reached.";
+
+if (!isConfigured()) {
+  listError = "RESEND_API_KEY is not set for this deployment.";
+} else {
+  const [list, detail, count] = await Promise.allSettled([
+    folder === "inbox" ? listReceived(cursor) : listSent(cursor),
+    selectedId ? (folder === "inbox" ? getReceived(selectedId) : getSent(selectedId)) : Promise.resolve(null),
+    folder === "inbox" && firstPage ? Promise.resolve(0) : inboxUnread(Astro.cookies),
+  ]);
+  if (count.status === "fulfilled") otherUnread = count.value;
+
+  if (list.status === "fulfilled") {
+    hasMore = list.value.has_more;
+    const raw = list.value.data;
+    // Paging follows what Resend returned, not what a tab or the sender filter leaves on screen.
+    if (raw.length) edges = { first: raw[0].id, last: raw[raw.length - 1].id };
+    allRows =
+      folder === "inbox"
+        ? (list.value.data as Parameters<typeof receivedRow>[0][]).map((email) => receivedRow(email, readState))
+        : (list.value.data as Parameters<typeof sentRow>[0][]).filter(isOwnSent).map(sentRow);
+  } else {
+    listError = explain(list.reason);
+  }
+
+  if (detail.status === "fulfilled" && detail.value) {
+    message = folder === "inbox"
+      ? receivedMessage(detail.value as ReceivedEmail)
+      : sentMessage(detail.value as Parameters<typeof sentMessage>[0]);
+    if (folder === "inbox") reply = replyEnvelope(detail.value as ReceivedEmail, false);
+  } else if (detail.status === "rejected") {
+    messageError = explain(detail.reason);
+  }
+}
+
+if (message && folder === "inbox") {
+  markRead(Astro.cookies, readState, message.id);
+  allRows = allRows.map((row) => (row.id === message?.id ? { ...row, unread: false } : row));
+}
+rows = category ? allRows.filter((row) => row.category === category) : allRows;
+
+const tabs = category
+  ? CATEGORIES.map(({ key, label }) => ({
+      key,
+      label,
+      href: `/mail/inbox${query(isId(cursor.after) ? { after: cursor.after } : isId(cursor.before) ? { before: cursor.before } : {}, key)}`,
+      unread: allRows.filter((row) => row.category === key && row.unread).length,
+      current: key === category,
+    }))
+  : [];
+const unread = folder === "inbox" && firstPage ? allRows.filter((row) => row.unread).length : otherUnread;
+const folderName = folder === "inbox" ? "Inbox" : "Sent";
+const title = message ? `${message.subject} · ${folderName}` : `${folderName}${folder === "inbox" && unread ? ` (${unread})` : ""} · Mail`;
+const olderHref = hasMore && edges ? `/mail/${folder}${query({ after: edges.last })}` : null;
+const newerHref = !firstPage && edges ? `/mail/${folder}${query({ before: edges.first })}` : null;
+if (selectedId && !message && !messageError) Astro.response.status = 404;
+---
+
+<MailLayout title={title} folder={folder} unread={unread}>
+  <div class:list={["mail-split", { "has-message": selectedId }]}>
+    <section class="mail-list-pane" aria-labelledby="folder-title" data-list-pane data-folder={folder} data-live={folder === "inbox" && firstPage ? "" : undefined}>
+      <MessageList
+        folder={folder}
+        rows={rows}
+        selectedId={selectedId}
+        pageQuery={pageQuery}
+        olderHref={olderHref}
+        newerHref={newerHref}
+        error={listError}
+        unread={category ? rows.filter((row) => row.unread).length : 0}
+        tabs={tabs}
+        firstPage={firstPage}
+      />
+    </section>
+
+    <section class="mail-reader-pane" aria-label={message ? "Message" : "Reading pane"} data-reader>
+      {
+        justSent && (
+          <p class="mail-flash" role="status">
+            <Icon name="check" /> Sent. Resend has accepted it for delivery.
+          </p>
+        )
+      }
+      {
+        message ? (
+          <Reader message={message} backHref={`/mail/${folder}${pageQuery}`} allowImages={allowImages} reply={reply} />
+        ) : selectedId ? (
+          <div class="mail-empty">
+            <a class="link mail-back" href={`/mail/${folder}${pageQuery}`}>
+              <Icon name="arrow-left" /> {folderName}
+            </a>
+            <h1 class="mail-empty-title">Not found.</h1>
+            <p>{messageError ?? "That message is not in this folder."}</p>
+          </div>
+        ) : (
+          <div class="mail-idle">
+            <Icon name="inbox" class="mail-idle-icon" />
+            <p class="mail-idle-title">Select a message to read</p>
+            <p class="mail-idle-note">Nothing is selected.</p>
+            <a class="mail-button" href="/mail/compose"><Icon name="compose" /> Compose</a>
+          </div>
+        )
+      }
+    </section>
+  </div>
+</MailLayout>
