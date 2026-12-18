@@ -1,32 +1,21 @@
 ---
-import Icon from "../ui/Icon.astro";
 import { Image } from "astro:assets";
 import portrait from "../../assets/carlos-viteri.png";
 import { site } from "../../data/site";
-import { saas } from "../../data/portfolio";
 import CTAButton from "../ui/CTAButton.astro";
 
 const availability = site.availability?.split(" · ") ?? [];
-
-// Each line restates a fact from the sections below and links to where it is shown in full.
-const proof = [
-  { href: "#eatright-title", text: "Led frontend architecture for eatright.org and mentored three engineers" },
-  { href: "#twilio-title", text: "Worked on the design system behind the new Twilio Console" },
-  { href: "#products", text: `Founded ${saas.title}. ${saas.outcomes[0].replace(/\.$/, "")}` },
-];
 ---
 
 <section id="top" class="cover frame" aria-labelledby="hero-title">
-  <h1 id="hero-title"><span>Software engineer.</span> <span>Frontend specialist.</span></h1>
+  <h1 id="hero-title"><span>Software engineer.</span> <span>AI &amp; frontend specialist.</span></h1>
   <figure class="chip">
     <Image src={portrait} alt="Portrait of Carlos Viteri." widths={[360, 540, 720, 1080]} sizes="(max-width: 759px) calc(100vw - 2.5rem), (max-width: 1423px) 40vw, 34rem" quality={70} format="webp" loading="eager" fetchpriority="high" />
   </figure>
   <div class="cover-lede">
     <p class="cover-id">{site.name} · {site.title}</p>
     <p class="cover-intro">{site.intro}</p>
-    <ul class="proof" aria-label="Evidence, linked to the work below">
-      {proof.map((item) => <li><a href={item.href}><span>{item.text}</span><Icon name="arrow-down" /></a></li>)}
-    </ul>
+    <p class="cover-background">Over the past eight years, I’ve built web and mobile products, led software architecture, and mentored engineers to tackle more complex problems with confidence.</p>
     <div class="cover-actions">
       <CTAButton cta={{label: "Email me", href: `mailto:${site.email}`, kind: "primary"}} />
       <p class="cover-status"><span class="status-dot" aria-hidden="true"></span><span>{availability.map((part, i) => <><span class="nowrap">{part}{i < availability.length - 1 && " ·"}</span>{" "}</>)}</span></p>

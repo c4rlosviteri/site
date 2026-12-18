@@ -29,8 +29,8 @@ export const projects: Project[] = [
     name: "Twilio",
     headline: "Design system for the new Twilio Console.",
     description:
-      "Worked on the design system that gives the new Console a consistent interface, and improved its performance. Introduced AI agents into the development process through skills and harness configuration.",
-    focus: ["Design system", "Performance", "AI agents in development"],
+      "Contributed to the Console design system and improved performance. Introduced AI coding agents to the team’s workflow by writing reusable skills and configuring the harness that runs the agents.",
+    focus: ["Design system", "Performance", "Agentic engineering"],
     href: "https://www.twilio.com/",
     linkLabel: "Visit website",
     image: twilio,
